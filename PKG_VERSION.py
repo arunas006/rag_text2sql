@@ -4,24 +4,49 @@ packages = [
 "pydantic",
 "pydantic-settings",
 "python-multipart",
-"llama-index-core",
-"llama-index-llms-openai",
-"llama-index-embeddings-openai",
+
+# Document Processing
+"docling",            # Advanced PDF parsing with layout analysis
+"docling-core",       # Chunking infrastructure
+"semchunk",           # Semantic text splitting (used by HybridChunker)
+"unstructured", # Keep as fallback for edge cases
+"pdfminer.six",  # Pin compatible version for unstructured
+"python-magic",  # For file type detection (uses system libmagic on macOS)
+"pillow",  # Image processing for document parsing
+
+# Embeddings & Vector DB
+"openai",
+"pinecone",
+"tiktoken",
+
+# Text-to-SQL
+"vanna",
 "sqlalchemy",
 "psycopg2-binary",
-"pandas",
-"numpy",
+"faker",
+
+# Evaluation & Monitoring
+"ragas",
+"datasets",
+"opik",
+
+# Utilities
 "python-dotenv",
-"ipykernel",
+"httpx",
+
+# Caching
+"numpy",  # Efficient binary storage of embeddings
+
+# AWS Services (for S3 storage backend)
+"boto3",  # AWS SDK for S3 storage
+
+# Development
 "pytest",
 "pytest-asyncio",
-"httpx",
-"uvicorn",
-"qdrant-client",
-"jsonpointer",
-"jsonpatch",
-"langchain-core",
-"streamlit",
+"black",
+"ruff",
+"moto",  # Mock AWS S3 for testing
+"ipykernel",  # For Jupyter notebooks
 
     ]
 for pkg in packages:
