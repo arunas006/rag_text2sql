@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     PINECONE_ENVIRONMENT: Optional[str] = "us-east-1-aws"
     PINECONE_INDEX_NAME: str = "text2sql"
 
+    POSTGRES_HOST:str = None
+    POSTGRES_PORT:int = None
+    POSTGRES_USER:str = None
+    POSTGRES_PASSWORD:str = None
+    POSTGRES_DB:str = None
+
     DATABASE_URL: Optional[str] = None
 
     OPIK_API_KEY: Optional[str] = None  # Optional for monitoring
@@ -26,25 +32,50 @@ class Settings(BaseSettings):
     VANNA_PINECONE_INDEX: str = "vanna-sql-training"  # Dedicated Pinecone index for SQL training
     VANNA_NAMESPACE: str = "sql-agent"  # Namespace within Pinecone index
 
+     # SQL LLM Configuration for Determinism
+    VANNA_TEMPERATURE: float = 0.0  # 0.0 = fully deterministic, 1.0 = creative (range: 0.0-2.0)
+    VANNA_TOP_P: float = 0.1  # Nucleus sampling threshold (range: 0.0-1.0)
+    VANNA_SEED: int = 42  # Random seed for reproducibility
+    VANNA_MAX_TOKENS: int = 2000  # Maximum tokens for SQL generation
+
     # Text Chunking Configuration
     CHUNK_SIZE: int = 512
     MIN_CHUNK_SIZE: int = 256  # Minimum chunk size - smaller chunks will be merged
     CHUNK_OVERLAP: int = 50
 
-    # Storage paths (defaults to /tmp for Lambda, can be overridden for local dev)
-    # UPLOAD_DIR: str = "/tmp/uploads"
-    # CACHE_DIR: str = "/tmp/cached_chunks"
-    UPLOAD_DIR: str = "data/uploads"
-    CACHE_DIR: str = "data/cached_chunks"
-
-    # Storage Backend Configuration (NEW)
+    # Storage Backend Configuration
     STORAGE_BACKEND: str = "local"  # Options: "local", "s3"
 
+    @property
+    def UPLOAD_DIR(self) -> str:
+        # Use /tmp in Lambda/production, data/ locally
+        if self.ENVIRONMENT == "production" or self.STORAGE_BACKEND == "s3":
+            return "/tmp/uploads"
+        return "data/uploads"
+    
+    @property
+    def CACHE_DIR(self) -> str:
+        # Use /tmp in Lambda/production, data/ locally
+        if self.ENVIRONMENT == "production" or self.STORAGE_BACKEND == "s3":
+            return "/tmp/cached_chunks"
+        return "data/cached_chunks"
+
+
     # S3 Storage Configuration (for Lambda deployment)
-    S3_CACHE_BUCKET: str = ""  # e.g., "my-rag-cache-bucket"
+    S3_CACHE_BUCKET: str = "rag-text2sql-cache-bucket"  # e.g., "my-rag-cache-bucket"
     AWS_REGION: str = "us-east-1"
     # AWS credentials from environment or IAM role (recommended for Lambda)
     # AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are read automatically by boto3
+
+        # Upstash Redis Configuration (Query-level caching)
+    UPSTASH_REDIS_URL: Optional[str] = None  # Optional - app works without caching
+    UPSTASH_REDIS_TOKEN: Optional[str] = None  # Optional - app works without caching
+
+        # Cache TTL Configuration (in seconds)
+    CACHE_TTL_EMBEDDINGS: int = 604800  # 7 days - embeddings are static
+    CACHE_TTL_RAG: int = 3600           # 1 hour - may change with new documents
+    CACHE_TTL_SQL_GEN: int = 86400      # 24 hours - schema relatively stable
+    CACHE_TTL_SQL_RESULT: int = 900     # 15 minutes - data changes frequently
 
     @property
     def is_lambda(self) -> bool:

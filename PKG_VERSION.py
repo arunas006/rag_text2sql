@@ -47,6 +47,8 @@ packages = [
 "ruff",
 "moto",  # Mock AWS S3 for testing
 "ipykernel",  # For Jupyter notebooks
+"mangum",  # ASGI adapter for AWS Lambda
+"upstash-redis",  # Upstash Redis client
 
     ]
 for pkg in packages:

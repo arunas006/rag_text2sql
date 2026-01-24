@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "rag-text2sql"
 version = "0.1.0"
@@ -5,3 +9,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
+
+# setuptools config (no inline tables)
+[tool.setuptools]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = ["Zdata*"]
