@@ -1,8 +1,6 @@
 from typing import List, Dict, Any
 from pathlib import Path
 import logging
-
-from matplotlib import text
 from unstructured.partition.auto import partition
 import tiktoken
 
@@ -37,7 +35,8 @@ def parse_document(file_path: str):
                 logger.warning(f"Fast text read failed: {e}, falling back to unstructured")
         except Exception as e:
             logger.warning(f"Fast text read failed: {e}, falling back to unstructured")
-            
+    
+      
     try:
         logger.info(f"Parsing document using Unstructured.io: {file_path}")
         elements = partition(
@@ -141,10 +140,35 @@ def parse_and_chunk_with_context(file_path: str, max_tokens: int = 512,
 
         logger.info(f"Token-based chunking complete: {len(chunks)} chunks (no context)")
         return chunks
+    
+def get_documents_status(file_path:str) -> Dict[str, Any]:
+    """
+    Get document status including file size and number of chunks.
+    """
+    if not Path(file_path).exists():
+        raise FileNotFoundError(f"The file {file_path} does not exist.")
+    
+    path=Path(file_path)
+    text = parse_document(file_path)
+    tokenizer = tiktoken.get_encoding("cl100k_base")
+    tokens = tokenizer.encode(text)
+
+    return {
+        "filename": path.name,
+        "file_size_bytes": path.stat().st_size,
+        "file_type": path.suffix,
+        "character_count": len(text),
+        "token_count": len(tokens),
+        "estimated_chunks_512": (len(tokens) // 512) + 1
+    }
+    
 
 if __name__ == "__main__":
+
     test_file = "C:\\dev\\rag_text2sql\\Zdata\\Attention is All You Need.pdf"
     try:
+        status = get_documents_status(test_file)
+        print(f"Document status: {status}")
         chunks = parse_and_chunk_with_context(test_file, max_tokens=512, min_tokens=256)
         print(f"Total chunks created: {len(chunks)}")
         print(f"First chunk preview: {chunks[0]}")

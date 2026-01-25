@@ -9,9 +9,7 @@ mangum==0.20.0
 docling==2.68.0
 docling-core==2.59.0
 semchunk==2.2.2             # Semantic text splitting (used by HybridChunker)
-unstructured[all-docs]==0.18.27 # Keep as fallback for edge cases
-pdfminer.six==20231228  # Pin compatible version for unstructured
-
+unstructured[pdf]==0.18.27 # Keep as fallback for edge cases
 python-magic==0.4.27
 pillow==11.3.0
 openai==2.15.0
@@ -46,4 +44,5 @@ boto3>=1.34.0  # AWS SDK for S3 storage installed version boto3==1.42.30
 moto[s3]==5.1.20  # Mock AWS S3 for testing
 huggingface_hub[hf_xet]
 
-e .
+
+-e .
